@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winos</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="shell" id="shell">
+  <header class="bar pywebview-drag-region">
+    <span class="mono">WINOS</span>
+    <span class="bar-status mono" id="barStatus"></span>
+    <span class="bar-btns">
+      <button class="icon-btn" id="btnMin" data-t-title="minimize" aria-label="—"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <button class="icon-btn" id="btnClose" data-t-title="close" aria-label="✕"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+    </span>
+  </header>
+
+  <!-- vista principal -->
+  <main class="view" id="viewMain">
+    <section class="face device">
+      <div class="grille"></div>
+      <div class="device-row">
+        <div class="device-main">
+          <div class="mono" id="devStatus"></div>
+          <div class="device-name" id="devName"></div>
+        </div>
+        <div class="mono dim" id="devMeta"></div>
+      </div>
+      <button class="btn pair-btn" id="btnPair" data-t="pair_button" hidden></button>
+    </section>
+
+    <label class="face drop" id="drop">
+      <span class="drop-dash"></span>
+      <svg class="drop-arrow" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      <b data-t="drop_title"></b>
+      <span class="sub" data-t="drop_sub"></span>
+    </label>
+
+    <section class="face switch-row" id="clipRow">
+      <div>
+        <div data-t="clip_title"></div>
+        <div class="sub" data-t="clip_sub"></div>
+      </div>
+      <button class="switch" id="clipSwitch" role="switch"></button>
+    </section>
+
+    <section class="log-wrap">
+      <div class="log-head mono"><span data-t="log_title"></span><button class="link mono" id="btnSettings" data-t="settings"></button></div>
+      <div class="log" id="log"></div>
+    </section>
+  </main>
+
+  <!-- ajustes -->
+  <main class="view" id="viewSettings" hidden>
+    <div class="settings-head"><button class="link mono" id="btnBack">← <span data-t="back"></span></button></div>
+    <section class="face set-block">
+      <label class="mono dim" data-t="pc_name" for="pcName"></label>
+      <input id="pcName" class="field" maxlength="40" spellcheck="false">
+      <div class="sub" data-t="pc_name_sub"></div>
+    </section>
+    <section class="face set-block">
+      <div class="mono dim" data-t="save_dir"></div>
+      <div class="path" id="saveDir"></div>
+      <div class="set-actions"><button class="btn" id="btnFolder" data-t="change"></button><button class="btn ghost" id="btnOpenFolder" data-t="open"></button></div>
+    </section>
+    <section class="face switch-row">
+      <div><div data-t="autostart"></div><div class="sub" data-t="autostart_sub"></div></div>
+      <button class="switch" id="autoSwitch" role="switch"></button>
+    </section>
+    <section class="face set-block">
+      <div class="mono dim" data-t="devices"></div>
+      <div id="devices"></div>
+      <div class="set-actions"><button class="btn ghost" id="btnPair2" data-t="pair_another"></button></div>
+    </section>
+    <div class="settings-foot">
+      <span class="mono dim" id="version"></span>
+      <button class="link mono" id="btnQuit" data-t="quit"></button>
+    </div>
+  </main>
+
+  <!-- emparejado -->
+  <div class="pair" id="pair" hidden>
+    <div class="pair-card">
+      <div class="mono dim" data-t="pair_eyebrow"></div>
+      <div class="pair-name" data-t="pair_qr_title"></div>
+      <div class="qr" id="pairQr"></div>
+      <div class="sub pair-sub" data-t="pair_qr_sub"></div>
+      <div class="pair-meter"><div id="pairMeter"></div></div>
+      <button class="btn ghost" id="pairCancel" data-t="cancel"></button>
+    </div>
+  </div>
+  <input type="file" id="pick" multiple hidden>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

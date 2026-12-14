@@ -1,0 +1,84 @@
+# Compila el instalador de Winos en Windows y lo publica como Release.
+#
+# Para sacar una versión: sube AppVersion en installer/Winos.iss (y version.txt), haz commit y:
+#   git tag v2.0.1 && git push origin v2.0.1
+#
+# La última versión siempre se descarga en:
+#   https://github.com/<usuario>/<repo>/releases/latest/download/Winos-Setup.exe
+#
+# Desde la pestaña Actions también se puede lanzar a mano («Run workflow»): compila sin publicar
+# y deja el instalador como artefacto para probarlo.
+
+name: Publicar versión
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Leer la versión
+        id: version
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path installer/Winos.iss -Pattern '#define AppVersion "(.+)"').Matches[0].Groups[1].Value
+          "version=$v" >> $env:GITHUB_OUTPUT
+          if ($env:GITHUB_REF_TYPE -eq "tag" -and "v$v" -ne $env:GITHUB_REF_NAME) {
+            throw "La etiqueta $env:GITHUB_REF_NAME no coincide con AppVersion $v de installer/Winos.iss"
+          }
+
+      - name: Instalar Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Resolve-Path "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue)) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Compilar
+        shell: pwsh
+        run: ./build.ps1
+
+      - name: Preparar archivos
+        shell: pwsh
+        run: |
+          Copy-Item "dist/Winos-Setup-${{ steps.version.outputs.version }}.exe" dist/Winos-Setup.exe
+          Get-ChildItem dist/Winos-Setup*.exe | Get-FileHash -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Set-Content dist/SHA256SUMS.txt
+          Get-Content dist/SHA256SUMS.txt
+
+      - name: Guardar el instalador (compilación manual)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Winos-Setup-${{ steps.version.outputs.version }}
+          path: |
+            dist/Winos-Setup-*.exe
+            dist/SHA256SUMS.txt
+
+      - name: Publicar la Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Winos ${{ steps.version.outputs.version }}
+          files: |
+            dist/Winos-Setup-${{ steps.version.outputs.version }}.exe
+            dist/Winos-Setup.exe
+            dist/SHA256SUMS.txt
+          body: |
+            **Descarga:** `Winos-Setup-${{ steps.version.outputs.version }}.exe` · Windows 10 (1809) u 11, 64 bits.
+
+            La primera vez, Windows SmartScreen puede avisar porque el instalador aún no está firmado: «Más información → Ejecutar de todas formas».
+
+            Compilado automáticamente a partir del código de esta versión. Las sumas SHA‑256 están en `SHA256SUMS.txt`.

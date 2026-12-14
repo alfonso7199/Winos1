@@ -1,0 +1,5 @@
+# Salida de la compilación (build.ps1)
+build/
+dist/
+__pycache__/
+*.pyc
