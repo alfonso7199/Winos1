@@ -81,6 +81,18 @@ nl.Launch=Winos openen
 pl.Launch=Otwórz Winos
 tr.Launch=Winos'u aç
 
+[Messages]
+; Antes de instalar se avisa de los cambios en el sistema (Firewall y clic derecho).
+en.SelectTasksLabel2=Winos will also add a Windows Firewall rule so your iPhone can connect (local network only), and a “Send to iPhone” option to the right-click menu. Everything is removed when you uninstall. Choose the optional tasks below, then click Next.
+es.SelectTasksLabel2=Winos añadirá también una regla al Firewall de Windows para que tu iPhone pueda conectarse (solo en tu red local) y la opción «Enviar al iPhone» al clic derecho. Todo se quita al desinstalar. Elige las tareas opcionales y pulsa Siguiente.
+fr.SelectTasksLabel2=Winos ajoutera aussi une règle au pare-feu Windows pour que votre iPhone puisse se connecter (réseau local uniquement) et l'option « Envoyer à l'iPhone » au clic droit. Tout est supprimé à la désinstallation. Choisissez les tâches facultatives, puis cliquez sur Suivant.
+de.SelectTasksLabel2=Winos fügt außerdem eine Regel zur Windows-Firewall hinzu, damit sich Ihr iPhone verbinden kann (nur im lokalen Netzwerk), sowie die Option „An iPhone senden“ im Kontextmenü. Bei der Deinstallation wird alles entfernt. Wählen Sie die optionalen Aufgaben aus und klicken Sie auf „Weiter“.
+it.SelectTasksLabel2=Winos aggiungerà anche una regola al Firewall di Windows perché il tuo iPhone possa connettersi (solo rete locale) e l'opzione «Invia all'iPhone» nel menu del clic destro. Tutto viene rimosso con la disinstallazione. Scegli le attività facoltative e fai clic su Avanti.
+pt.SelectTasksLabel2=O Winos vai também adicionar uma regra à Firewall do Windows para que o seu iPhone se possa ligar (só na rede local) e a opção «Enviar para o iPhone» no menu do botão direito. Tudo é removido ao desinstalar. Escolha as tarefas opcionais e clique em Seguinte.
+nl.SelectTasksLabel2=Winos voegt ook een regel toe aan de Windows Firewall zodat je iPhone verbinding kan maken (alleen lokaal netwerk), en de optie 'Naar iPhone sturen' in het rechtsklikmenu. Alles wordt verwijderd als je Winos verwijdert. Kies de optionele taken en klik op Volgende.
+pl.SelectTasksLabel2=Winos doda też regułę do Zapory systemu Windows, aby iPhone mógł się połączyć (tylko w sieci lokalnej), oraz opcję „Wyślij na iPhone'a” w menu prawego przycisku myszy. Wszystko zostanie usunięte podczas odinstalowania. Wybierz zadania opcjonalne i kliknij Dalej.
+tr.SelectTasksLabel2=Winos ayrıca iPhone'unuzun bağlanabilmesi için Windows Güvenlik Duvarı'na bir kural (yalnızca yerel ağ) ve sağ tık menüsüne «iPhone'a gönder» seçeneğini ekler. Winos kaldırıldığında hepsi silinir. İsteğe bağlı görevleri seçin ve İleri'ye tıklayın.
+
 [Tasks]
 Name: "autostart"; Description: "{cm:Autostart}"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked

@@ -6,22 +6,33 @@
 # La última versión siempre se descarga en:
 #   https://github.com/<usuario>/<repo>/releases/latest/download/Winos-Setup.exe
 #
-# Desde la pestaña Actions también se puede lanzar a mano («Run workflow»): compila sin publicar
-# y deja el instalador como artefacto para probarlo.
+# Cada push a main compila sin publicar y deja el instalador como artefacto («Actions»).
+# También se puede lanzar a mano con «Run workflow».
+#
+# Firma con SignPath (https://signpath.org). Se activa sola en las etiquetas cuando existen:
+#   Variables (Settings → Secrets and variables → Actions → Variables):
+#     SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG, SIGNPATH_POLICY_SLUG
+#   Secreto: SIGNPATH_API_TOKEN
+# En SignPath hacen falta dos artifact configurations: «winos-exe» e «installer»
+# (copias en .signpath/artifact-configurations). Cada versión pide dos aprobaciones en SignPath.
 
 name: Publicar versión
 
 on:
   push:
+    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      SIGN: ${{ github.ref_type == 'tag' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -38,6 +49,7 @@ jobs:
           if ($env:GITHUB_REF_TYPE -eq "tag" -and "v$v" -ne $env:GITHUB_REF_NAME) {
             throw "La etiqueta $env:GITHUB_REF_NAME no coincide con AppVersion $v de installer/Winos.iss"
           }
+          "Firma con SignPath: $env:SIGN"
 
       - name: Instalar Inno Setup
         shell: pwsh
@@ -46,19 +58,92 @@ jobs:
             choco install innosetup -y --no-progress
           }
 
-      - name: Compilar
+      - name: Compilar Winos.exe
         shell: pwsh
-        run: ./build.ps1
+        run: ./build.ps1 -SkipInstaller
 
-      - name: Preparar archivos
+      # ── Firma de Winos.exe ────────────────────────────────────────────
+      - name: Subir Winos.exe sin firmar
+        if: env.SIGN == 'true'
+        id: unsigned-app
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-app
+          path: dist/Winos/Winos.exe
+
+      - name: Firmar Winos.exe (SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: winos-exe
+          github-artifact-id: ${{ steps.unsigned-app.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: dist/signed-app
+
+      - name: Usar Winos.exe firmado
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: Copy-Item dist/signed-app/Winos.exe dist/Winos/Winos.exe -Force
+
+      # ── Instalador ────────────────────────────────────────────────────
+      - name: Compilar el instalador
+        shell: pwsh
+        run: ./build.ps1 -InstallerOnly
+
+      - name: Preparar el instalador para firmar
+        if: env.SIGN == 'true'
         shell: pwsh
         run: |
-          Copy-Item "dist/Winos-Setup-${{ steps.version.outputs.version }}.exe" dist/Winos-Setup.exe
+          New-Item -ItemType Directory -Force dist/to-sign | Out-Null
+          Copy-Item "dist/Winos-Setup-${{ steps.version.outputs.version }}.exe" dist/to-sign/Winos-Setup.exe
+
+      - name: Subir el instalador sin firmar
+        if: env.SIGN == 'true'
+        id: unsigned-installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-installer
+          path: dist/to-sign/Winos-Setup.exe
+
+      - name: Firmar el instalador (SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.unsigned-installer.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: dist/signed-installer
+
+      - name: Preparar archivos
+        id: files
+        shell: pwsh
+        run: |
+          $v = "${{ steps.version.outputs.version }}"
+          if ($env:SIGN -eq "true") {
+            Copy-Item dist/signed-installer/Winos-Setup.exe "dist/Winos-Setup-$v.exe" -Force
+          }
+          Copy-Item "dist/Winos-Setup-$v.exe" dist/Winos-Setup.exe -Force
           Get-ChildItem dist/Winos-Setup*.exe | Get-FileHash -Algorithm SHA256 |
             ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Set-Content dist/SHA256SUMS.txt
           Get-Content dist/SHA256SUMS.txt
+          if ($env:SIGN -eq "true") {
+            $note = "Firmado digitalmente. Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)."
+          } else {
+            $note = "La primera vez, Windows SmartScreen puede avisar porque el instalador aún no está firmado: «Más información → Ejecutar de todas formas»."
+          }
+          "note=$note" >> $env:GITHUB_OUTPUT
 
-      - name: Guardar el instalador (compilación manual)
+      - name: Guardar el instalador (sin publicar)
         if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v4
         with:
@@ -79,6 +164,8 @@ jobs:
           body: |
             **Descarga:** `Winos-Setup-${{ steps.version.outputs.version }}.exe` · Windows 10 (1809) u 11, 64 bits.
 
-            La primera vez, Windows SmartScreen puede avisar porque el instalador aún no está firmado: «Más información → Ejecutar de todas formas».
+            ${{ steps.files.outputs.note }}
 
             Compilado automáticamente a partir del código de esta versión. Las sumas SHA‑256 están en `SHA256SUMS.txt`.
+
+            [Code signing policy](https://winos-silk.vercel.app/code-signing.html) · [Privacidad](https://winos-silk.vercel.app/privacidad.html) · [Privacy](https://winos-silk.vercel.app/en/privacy.html)
