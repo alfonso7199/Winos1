@@ -7,7 +7,7 @@ No cables, no cloud, no accounts, and photos are never re‑compressed.
 - **PC → iPhone:** right‑click a file → **Send to iPhone**, or drop it on the Winos window.
 - **Clipboard:** copy on one, paste on the other.
 
-This repository is the free, open‑source **Windows app**. The iPhone app is distributed through the App Store (coming soon).
+This repository is the free, open‑source **Windows app**. The iPhone app is available on the [App Store](https://apps.apple.com/app/id6847232577).
 Website: **https://winos-silk.vercel.app/en/**
 
 ## Download
@@ -87,4 +87,4 @@ Winos is an independent project. It is not affiliated with, endorsed or sponsore
 
 ### En español
 
-Winos lleva fotos, vídeos, archivos y el portapapeles entre tu iPhone y tu PC con Windows, por tu Wi‑Fi, cifrado y sin cuentas ni nube. Este repositorio es la app de Windows, gratuita y de código abierto (GPL‑3.0). **[Descargar el instalador](https://github.com/alfonso7199/Winos1/releases/latest/download/Winos-Setup.exe)** · Web y ayuda en español: **https://winos-silk.vercel.app**
+Winos lleva fotos, vídeos, archivos y el portapapeles entre tu iPhone y tu PC con Windows, por tu Wi‑Fi, cifrado y sin cuentas ni nube. Este repositorio es la app de Windows, gratuita y de código abierto (GPL‑3.0); la del iPhone está en la [App Store](https://apps.apple.com/app/id6847232577). **[Descargar el instalador](https://github.com/alfonso7199/Winos1/releases/latest/download/Winos-Setup.exe)** · Web y ayuda en español: **https://winos-silk.vercel.app**
